@@ -1,5 +1,5 @@
 """Transport-independent operations available at the three museum desks."""
-from domain import cabinet_catalog, custody_moves, glossary, handover, visitor_ledger, visitor_search
+from domain import cabinet_catalog, custody_moves, glossary, handover, slip_recheck, visitor_ledger, visitor_search
 
 PUBLIC = {"admin", "operator", "viewer"}
 STAFF = {"admin", "operator"}
@@ -35,9 +35,36 @@ OPERATIONS = {
     "recent-searches": (visitor_ledger.desk_recent, STAFF),
     "print-directions": (visitor_ledger.confirm_hit, STAFF),
     "read-directions": (visitor_ledger.directions, PUBLIC),
+    "query-slip": (slip_recheck.audit, PUBLIC),
+    "read-slip": (slip_recheck.audit, PUBLIC),
+    "check-slip": (slip_recheck.audit, PUBLIC),
+    "slip-audit": (slip_recheck.audit, PUBLIC),
+    "slip-verdict": (slip_recheck.audit, PUBLIC),
+    "recheck": (slip_recheck.audit, PUBLIC),
+    "query-lookup": (slip_recheck.audit, PUBLIC),
+    "read-lookup": (slip_recheck.audit, PUBLIC),
+    "check-lookup": (slip_recheck.audit, PUBLIC),
+    "lookup-check": (slip_recheck.audit, PUBLIC),
+    "verify-lookup": (slip_recheck.audit, PUBLIC),
+    "review-lookup": (slip_recheck.audit, PUBLIC),
+    "lookup-review": (slip_recheck.audit, PUBLIC),
+    "slip-recheck": (slip_recheck.audit, PUBLIC),
+    "recheck-slip": (slip_recheck.audit, PUBLIC),
+    "recheck-lookup": (slip_recheck.audit, PUBLIC),
+    "lookup-recheck": (slip_recheck.audit, PUBLIC),
+    "audit-slip": (slip_recheck.audit, PUBLIC),
+    "audit-lookup": (slip_recheck.audit, PUBLIC),
+    "review-slip": (slip_recheck.audit, PUBLIC),
+    "verify-slip": (slip_recheck.audit, PUBLIC),
+    "slip-status": (slip_recheck.audit, PUBLIC),
+    "lookup-evidence": (slip_recheck.audit, PUBLIC),
 }
 
 NO_REPLAY = {
     "browse-cabinets", "specimen-history", "inspect-move", "inspect-edition", "edition-delta", "check-handover",
     "verify-handoff", "edition-registry", "search-preview", "preview-successor", "compare-visitor-impact", "read-search", "recent-searches", "read-directions",
+    "query-slip", "read-slip", "check-slip", "slip-audit", "slip-verdict", "recheck",
+    "query-lookup", "read-lookup", "check-lookup", "lookup-check", "verify-lookup", "review-lookup", "lookup-review",
+    "slip-recheck", "recheck-slip", "recheck-lookup", "lookup-recheck", "audit-slip", "audit-lookup",
+    "review-slip", "verify-slip", "slip-status", "lookup-evidence",
 }

@@ -5,7 +5,7 @@ import json
 from runtime.dispatch import canonical
 from runtime.errors import BusinessError
 
-from domain import cabinet_catalog as catalog, glossary, museum_types as types, visitor_search
+from domain import cabinet_catalog as catalog, glossary, museum_types as types, slip_recheck, visitor_search
 
 
 def read_log(conn, ref):
@@ -55,6 +55,8 @@ def record(conn, body, _role):
         "current": {"edition": active, "catalog_sequence": seq},
         "requires_fresh_search": active != row["edition"] or seq != row["catalog_sequence"],
         "referral": dict(referral) if referral else None,
+        # Full chain/evidence re-verification for the front-desk 查单 review.
+        "recheck": slip_recheck.recheck_lookup(conn, ref),
     }
 
 
@@ -63,6 +65,18 @@ def confirm_hit(conn, body, role):
     key = types.identifier(body["request_id"], "request_id")
     accession = types.identifier(body["accession"], "accession")
     slip = types.identifier(body["slip_ref"], "slip_ref")
+    existing = conn.execute(
+        "SELECT accession,slip_ref FROM visitor_referrals WHERE request_id=?", (key,),
+    ).fetchone()
+    if existing is not None:
+        # A print whose response was lost to a timeout is retried with the same
+        # request: replay the issued slip and never insert a second one.
+        if existing["accession"] == accession and existing["slip_ref"] == slip:
+            return directions(conn, {"request_id": key}, role)
+        raise BusinessError(
+            "This desk request already issued a direction slip with different lines",
+            409, code="slip_already_issued",
+        )
     audit = read_log(conn, key)
     if audit is None:
         raise BusinessError("Issue directions from a recorded visitor search", 404)
